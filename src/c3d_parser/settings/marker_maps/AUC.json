@@ -2,7 +2,7 @@
 	"C7": null,
 	"T2": "T2",
 	"T10": null,
-	"MAN": "STER_NOTCH",
+	"MAN": null,
 	"SACR": "SACR",
 	"LASI": "LASI",
 	"RASI": "RASI",
@@ -26,6 +26,6 @@
 	"RMED": "RMed_ank",
 	"LHEE": "LHEE",
 	"RHEE": "RHEE",
-	"LTOE": null,
-	"RTOE": null
+	"LTOE": "LMed_toe",
+	"RTOE": "RMed_toe"
 }
