@@ -119,6 +119,19 @@ def parse_session(static_trial, dynamic_trials, input_directory, output_director
     return normalised_grf_data, normalised_kinematics, normalised_kinetics, spatiotemporal_data, deidentified_file_names
 
 
+def get_static_frame(frame_data):
+    """
+    Return the complete frame closest to the middle of the static trial.
+    """
+    markers = frame_data[[marker for marker in frame_data.columns[1:] if marker not in torso_markers]]
+    middle = len(frame_data) // 2
+    for i in sorted(range(len(frame_data)), key=lambda i: abs(i - middle)):
+        if not np.isnan(np.stack(markers.iloc[i])).any():
+            return frame_data.iloc[i].copy()
+
+    raise ParserError("No frame in the static trial contains all of the required markers.")
+
+
 def approximate_anthropometrics(c3d_file, lab, marker_diameter):
     trc_data = TRCData()
     trc_data.import_from(c3d_file)
@@ -144,16 +157,16 @@ def calculate_anthropometrics(frame_data, marker_diameter):
 
         return length - marker_diameter
 
-    mid_frame = frame_data.iloc[len(frame_data) // 2].copy()
+    static_frame = get_static_frame(frame_data)
 
     anthropometrics = {
-        'left_knee_width': distance(mid_frame, 'LKNE', 'LKNEM', marker_diameter),
-        'right_knee_width': distance(mid_frame, 'RKNE', 'RKNEM', marker_diameter),
-        'left_ankle_width': distance(mid_frame, 'LANK', 'LMED', marker_diameter),
-        'right_ankle_width': distance(mid_frame, 'RANK', 'RMED', marker_diameter),
-        'left_leg_length': distance(mid_frame, 'LASI', 'LMED'),
-        'right_leg_length': distance(mid_frame, 'RASI', 'RMED'),
-        'inter_asis_distance': distance(mid_frame, 'LASI', 'RASI'),
+        'left_knee_width': distance(static_frame, 'LKNE', 'LKNEM', marker_diameter),
+        'right_knee_width': distance(static_frame, 'RKNE', 'RKNEM', marker_diameter),
+        'left_ankle_width': distance(static_frame, 'LANK', 'LMED', marker_diameter),
+        'right_ankle_width': distance(static_frame, 'RANK', 'RMED', marker_diameter),
+        'left_leg_length': distance(static_frame, 'LASI', 'LMED'),
+        'right_leg_length': distance(static_frame, 'RASI', 'RMED'),
+        'inter_asis_distance': distance(static_frame, 'LASI', 'RASI'),
     }
 
     return anthropometrics
@@ -1652,7 +1665,7 @@ def add_medial_knee_markers(frame_data, left_knee_width, right_knee_width, marke
     The ``padding`` values are the thickness of the baseplate used to attach the markers. Knee
     widths are measured over the skin.
     """
-    frame = frame_data.iloc[len(frame_data) // 2].copy()
+    frame = get_static_frame(frame_data)
 
     medial_padding = 2
     lateral_padding = 2
