@@ -992,7 +992,11 @@ def identify_event_plates(frame_data, events, corners):
                     heel_coordinates = frame_data.at[event_index, foot[0] + 'HEE']
                     identify_plate(heel_coordinates)
                 else:
-                    toe_coordinates = frame_data.at[event_index, foot[0] + 'TOE']
+                    # Check the toe 50 ms before foot off.
+                    # The toe marker can swing past the plate edge as the foot lifts.
+                    toe_time = max(event_time - 0.05, frame_data['Time'].iloc[0])
+                    toe_index = frame_data[frame_data['Time'] <= toe_time].index[-1]
+                    toe_coordinates = frame_data.at[toe_index, foot[0] + 'TOE']
                     identify_plate(toe_coordinates)
 
 
