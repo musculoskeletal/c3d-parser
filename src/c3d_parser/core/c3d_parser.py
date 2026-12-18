@@ -129,6 +129,18 @@ def get_static_frame(frame_data):
         if not np.isnan(np.stack(markers.iloc[i])).any():
             return frame_data.iloc[i].copy()
 
+    logger.warn("No complete frame found in the static trial. Checking required markers only.")
+    used_markers = []
+    for item in required_markers:
+        group = item if isinstance(item, set) else next(g for g in item if g.issubset(frame_data.columns))
+        used_markers.extend(group)
+
+    markers = frame_data[used_markers]
+    for i in sorted(range(len(frame_data)), key=lambda i: abs(i - middle)):
+        if not np.isnan(np.stack(markers.iloc[i])).any():
+            frame = frame_data.iloc[i].copy()
+            return frame.drop([marker for marker in frame.index if np.isnan(frame[marker]).any()])
+
     raise ParserError("No frame in the static trial contains all of the required markers.")
 
 
